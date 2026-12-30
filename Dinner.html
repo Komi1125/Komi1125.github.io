@@ -1,0 +1,66 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>海老と飛騨牛の食卓</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:#233e34;font:16px/1.75 "Yu Gothic",sans-serif}main{max-width:980px;margin:auto;padding:16px}header{background:#143f36;color:ivory;border-radius:20px;padding:28px;background-image:radial-gradient(circle at 94% 0%,#eab45b 0 6%,transparent 6.2%),radial-gradient(circle at 94% 0%,transparent 9%,#ffffff40 9.2%,transparent 9.5%)}h1,h2{font-family:serif;line-height:1.4}h1{font-size:clamp(24px,5vw,40px);margin:10px 0}small{font-size:13px}header small{color:#ffd391;letter-spacing:3px}article,details{background:white;border:1px solid #dfded2;border-radius:14px;padding:16px;margin:12px 0}nav,.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav{position:sticky;top:0;background:#f7f4ec;padding:10px 0;z-index:2}a,button{color:#174c3b;text-decoration:none;background:#e1eade;padding:7px 12px;border:0;border-radius:9px;font:inherit;cursor:pointer}nav a{flex:1;text-align:center;padding:7px 2px;font-weight:bold}button:hover,a:hover{background:#c9ddc7}input{accent-color:#22604c;font:inherit;border:1px solid #cccabb;border-radius:7px;padding:5px;background:#fffdf7;color:inherit}input[type=number]{width:84px}input[type=checkbox]{width:19px;height:19px;margin:0;flex:none}h2{scroll-margin-top:75px;margin:28px 0 8px}h3,summary{margin:0;font-weight:bold}summary{cursor:pointer}.row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #eeeae0}.row:last-child{border:0}.row span{flex:1}.row:has(:checked){opacity:.5;text-decoration:line-through}b,time{color:#ac4829;font-variant-numeric:tabular-nums}time{min-width:58px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:0 12px}ol{padding-left:23px;margin-bottom:4px}li{margin:7px 0}.ing{background:#faf3e6;padding:10px;margin:10px 0;font-size:14px}p{margin:8px 0}footer{padding:20px 0;font-size:13px}
+@media print{nav,button,summary,.hide{display:none}body{background:white;font-size:11pt}header{color:black;padding:0;background:none}.grid{display:block}article,.row{break-inside:avoid}#recipes,#plan{break-before:page}input{border:none}}
+</style><main><header><small>FAMILY DINNER　 /　 07</small><h1>車海老と飛騨牛の食卓</h1><div id=lead></div></header>
+<nav><a href="#menu">分量</a><a href="#shop">買い出し</a><a href="#plan">段取り</a><a href="#recipes">レシピ</a></nav>
+<h2 id=menu>01　人数と献立</h2>
+<article><div class=flex><label>大人 <input id=ad type=number min=0 max=60></label><label>子供 <input id=ch type=number min=0 max=60></label><label>食事開始 <input id=start type=time></label></div>
+<p><small>人数を変えると全品を再計算します（個別変更は上書き）。子供は半人分、塩焼きは全員に1尾、海老の刺身は大人のみ。各品は直接変更でき、0で外せます。</small></p><div id=dishes></div>
+<div id=stock></div></article>
+<details><summary>返礼品の在庫・調理器具を設定</summary><div id=options></div><small>1回の容量は目安。パエリアは28〜30cmのフライパン、ローストは天板に重ならず並ぶ量で設定してください。</small></details>
+<div class=flex><button onclick="window.print()">印刷 / PDF</button><button onclick="if(confirm('分量とチェックを初期化しますか？')){s=init();setup()}">初期化</button><small id=status></small></div>
+<h2 id=shop>02　買い出しリスト</h2><small>返礼品は不足分のみ。調味料は使用量、野菜などは購入単位に切り上げ。自宅にある物もチェックしてください。</small><div id=list class=grid></div>
+<h2 id=plan>03　準備と提供のタイムライン</h2><div id=timeline></div>
+<h2 id=recipes>04　料理別レシピ</h2><div id=cook></div>
+<footer>加熱温度の参考　<a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">FoodSafety.gov ↗</a>　時間は目安。厚さや機器に合わせて調整。</footer>
+</main><script>
+const $=id=>document.getElementById(id),names=['車海老の刺身','ホタテの刺身','車海老の塩焼き','魚介のパエリア','飛騨牛ももステーキ','鶏もものハーブロースト','ローズマリーポテト'],units=['尾','g','尾','合','g','g','g'],opts=['車海老｜尾','ホタテ｜g','飛騨牛｜g','パエリア｜合 / 回','塩焼き｜尾 / 回','ステーキ｜g / 回','天板｜肉と芋の合計g / 回'],key='ebiDinner27',init=()=>({ad:8,ch:4,start:'18:00',q:[8,300,12,4,900,800,800],o:[24,500,900,2,12,450,1600],done:{}})
+let s;try{s=JSON.parse(localStorage.getItem(key))||init()}catch{s=init()}
+const f=x=>Math.round(x*100)/100,up=Math.ceil,round=Math.round
+function setup(){
+for(let id of ['ad','ch','start']){$(id).value=s[id];$(id).onchange=e=>{let v=e.target.value;if(id==='start')s.start=v||'18:00';else{s[id]=Math.min(60,Math.max(0,round(+v)));let n=s.ad+s.ch/2;s.q=[s.ad,30*n,s.ad+s.ch,round(n*.8)/2,90*n,80*n,80*n]}setup()}}
+for(let [id,k,arr] of [['dishes','q',names],['options','o',opts]]){
+$(id).innerHTML=arr.map((a,i)=>'<label class=row><span>'+a+'</span><input type=number min=0 step="'+(i===3?.5:1)+'" value="'+s[k][i]+'">'+(k==='q'?units[i]:'')+'</label>').join('')
+$(id).querySelectorAll('input').forEach((el,i)=>el.onchange=()=>{let m=i===3?2:1;s[k][i]=Math.max(k==='o'&&i>=3?1/m:0,Math.min(i===3?60:50000,round(+el.value*m)/m));setup()})}
+render()}
+function save(){try{localStorage.setItem(key,JSON.stringify(s));$('status').textContent='このブラウザに自動保存'}catch{$('status').textContent='この画面内でのみ保持'}}
+function check(id,txt,amount=''){let k=id+amount;return '<label class=row><input type=checkbox data-k="'+k+'" '+(s.done[k]?'checked':'')+'>'+txt+'<b>'+amount+'</b></label>'}
+function render(){
+let [a,h,g,r,b,c,p]=s.q,[E,H,B,R,G,D,T]=s.o,e=a+g+r,l=h+50*r,z=c/800,y=p/800,w=b/900,nb=up(b/D),ng=up(g/G),nt=up((p+c)/T),nr=up(r/R),salt=f(.008*b+.009*c+.0075*p+2.5*r),oil=f(r+1.5*(z+y)+w),gar=r+3*w+3*z+2*y,lem=r/2+g/12+z,herb=2*z+y
+$('lead').textContent='大人 '+s.ad+'人 ・ 子供 '+s.ch+'人　｜　'+s.start+' 開始　｜　パエリア '+r+'合 / '+nr+'回'
+$('stock').innerHTML='<p>返礼品の使用量 / 在庫</p>'+[['車海老',e,E,'尾'],['ホタテ',l,H,'g'],['飛騨牛',b,B,'g']].map(([n,u,v,t])=>'<div>'+n+'　'+u+' / '+v+t+'　<b>'+(u>v?'不足 '+(u-v)+t:u<v?'残り '+(v-u)+t:'使い切り')+'</b></div>').join('')+'<small>パエリア分は車海老 '+r+'尾相当、ホタテ '+50*r+'gを含みます。半尾は切り分け、購入は丸ごと1尾単位。</small>'
+let groups=[['鮮魚・精肉',['車海老',up(e-E),'尾'],['ホタテ貝柱',l-H,'g'],['牛もも',b-B,'g'],['鶏もも肉',c,'g']],['野菜・ハーブ',['じゃがいも',p,'g'],['玉ねぎ',up(r/4),'個'],['トマト',up(r/2),'個'],['にんにく',up(gar),'片'],['レモン',up(lem),'個'],['ローズマリー',up(herb),'枝']],['米・調味料',['米',r*150,'g'],['白ワイン',25*r,'ml'],['サフラン',.05*r,'g'],['パプリカパウダー',r/4,'小さじ'],['オリーブ油',oil,'大さじ'],['塩',salt,'g'],['粗塩',g?1:0,'式'],['バター',15*w,'g'],['黒胡椒',b+c+p?1:0,'式'],['醤油・わさび',a+h+b?1:0,'式']],['備品',['竹串',g,'本'],['アルミホイル',r+b?1:0,'本'],['キッチンペーパー',1,'巻'],['中心温度計',b+c?1:0,'本']]]
+
+$('list').innerHTML=groups.map(([title,...items])=>'<article><h3>'+title+'</h3>'+items.filter(x=>x[1]>0).map(([n,q,u])=>check(n,'<span>'+n+'</span>',f(q)+' '+u)).join('')+'</article>').join('')
+
+let tasks=[],add=(t,m)=>tasks.push([t,m]),[hh,mm]=s.start.split(':').map(Number),clock=t=>{let v=hh*60+mm+t,d=Math.floor(v/1440);v-=1440*d;return(d?d+'日 ':'')+String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+let pre=-40-45*nt-12*ng-10*nr-5*nb
+if(c)add(pre-15,'鶏肉に下味を付けて冷蔵。手・器具・台を洗う')
+if(r)add(pre,'海老をむき、身は冷蔵。頭と殻でだしを取る。野菜を刻む')
+if(r)add(pre+35,'だしをこし、炒めた野菜とともに'+nr+'回分に分ける。後半分は長く置くなら冷まして冷蔵')
+if(nt){add(-50-45*(nt-1),'オーブンを220℃に予熱'+(p?'。芋を下茹で':''));for(let i=0;i<nt;i++){let t=-30-45*(nt-1-i);add(t,'ロースト '+(i+1)+' / '+nt+' 回目を入れる（約'+round((p+c)/nt)+'g）');add(t+20,'天板を確認'+(p?'して芋を返す':''));add(t+40,'焼き上がり確認。早い分は保温')}} 
+if(a+h)add(-40,'刺身を盛り、ラップをして冷蔵')
+if(b)add(-15,'牛肉に塩を振り、冷蔵')
+if(g){add(-42-12*(ng-1),'塩焼き用の海老に串を打ち冷蔵');for(let i=0;i<ng;i++)add(-10-12*(ng-1-i),'グリルで車海老 '+Math.min(G,g-i*G)+'尾を焼く')}
+add(0,'食事開始'+(a+h?'。刺身を出す':'')+(g?'。塩焼きを出す':''))
+let t=5
+for(let i=0;i<nr;i++){let q=Math.min(R,r-i*R);add(t,'パエリア '+(i+1)+'回目・'+q+'合を炊き始める');add(t+20,'パエリアに魚介を戻し、火を通して休ませる');add(t+30,'パエリア '+(i+1)+'回目を提供');t+=35}
+for(let i=0;i<nb;i++){add(t,'ステーキ '+Math.min(D,b-i*D)+'gを焼く');add(t+15,'中心温度を確認し、5分休ませて切り分ける');t+=20}
+$('timeline').innerHTML='<article><h3>前日〜当日朝</h3>'+check('thaw','<span>冷凍品の表示を確認。指定に従い解凍し、生食用と肉を分けて冷蔵。</span>')+'<p><small>オーブン・魚焼きグリル・コンロは別々に使用。パエリアと牛肉は順番に調理。時刻は目安で、重なる作業は分担してください。'+(nt>1?'天板が複数回になるため保温が必要です。':'')+'</small></p>'+tasks.sort((a,b)=>a[0]-b[0]).map(([t,m])=>check(clock(t)+m,'<time>'+clock(t)+'</time><span>'+m+'</span>')).join('')+'</article>'
+let out='',card=(title,ing,...steps)=>{out+='<article><h3>'+title+'</h3><div class=ing>'+ing+'</div><ol>'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol></article>'}
+if(a+h)card('刺身盛り合わせ',[a?'車海老 '+a+'尾':'',h?'ホタテ '+h+'g':'','醤油・わさび'].filter(Boolean).join(' ｜ '),'車海老は今回の品の生食可否が未確認。生食用・刺身用と確認できたものだけ使用。不明なら刺身を0にして塩焼きへ振り替える。','清潔な包丁とまな板を使う。海老は頭と殻を外し、背わたを抜く。頭と殻はすぐにだし用の鍋へ。ホタテは厚みを半分に切る。','水分を拭いて冷たい皿に盛り、提供直前まで冷蔵。')
+if(g)card(names[2],g+'尾 ｜ 粗塩 ｜ レモン '+f(g/12)+'個 ｜ 竹串 '+g+'本','殻の節から背わたを抜き、水気を拭く。尾から頭へ串を打ち、殻に粗塩を振る。','予熱した両面グリルで中強火6〜9分を目安に焼く。身の中心が不透明で弾力が出るまで加熱し、レモンを添える。')
+if(r){let batch=Array.from({length:nr},(_,i)=>{let q=Math.min(R,r-i*R);return (i+1)+'回目　米 '+q+'合（'+150*q+'g）・海老 '+q+'尾分・ホタテ '+50*q+'g・だし '+325*q+'ml（予備 '+25*q+'ml込み）・炒め野菜 '+f(q/r*100)+'%'}).join('<br>')
+card('車海老とホタテのパエリア ｜ 全'+nr+'回',batch+'<hr>全量　玉ねぎ '+f(r/4)+'個・にんにく '+r+'片・トマト '+r/2+'個・油 大さじ'+r+'・白ワイン '+25*r+'ml・サフラン '+f(.05*r)+'g・パプリカパウダー 小さじ'+r/4+'・塩 '+f(2.5*r)+'g目安・レモン '+r/2+'個',
+'だしをまとめて取る。刺身分も合わせて頭と殻 '+up(a+r)+'尾分を油の一部で炒め、頭を軽く潰す。ワインを煮立て、水約'+450*r+'mlを加えて15〜20分煮る。こして湯または煮詰めで'+325*r+'mlに調整し、サフランと塩を加える。',
+'海老の身とホタテは一口大に切り、回ごとに冷蔵。油でみじん切りの玉ねぎ、にんにくを炒め、刻んだトマトとパプリカパウダーを加える。水気が飛んだら上記の比率で分ける。',
+'各回、魚介の表面を少量の油で焼いて取り出す。炒め野菜と洗わない米を1分炒め、予備を除く熱いだしを注ぐ。平らにならし、蓋をせず混ぜない。',
+'沸いたら中火8分、弱火8〜10分が目安。終盤に魚介を戻す。米が硬く汁気がなければ予備の熱いだしを少しずつ追加。少量の回は小さめの鍋で早めに確認する。',
+'魚介の中心が不透明になり、米に硬い芯がなければ火を止め、ホイルをかぶせ5分休ませる。レモンを添える。')}
+if(c+p)card([c?names[5]:'',p?names[6]:''].filter(Boolean).join(' ＋ '),[c?'鶏もも '+c+'g（塩 '+f(.009*c)+'g）':'',p?'芋 '+p+'g（塩 '+f(.0075*p)+'g）':'','油 大さじ'+f(1.5*(z+y))+'・にんにく '+f(3*z+2*y)+'片・ローズマリー '+f(herb)+'枝・黒胡椒',c?'レモン '+f(z)+'個':''].filter(Boolean).join(' ｜ '),...[c?'鶏は厚みをそろえ、塩、胡椒、油、潰したにんにく、ハーブで下味を付け、冷蔵で約1時間。':'',p?'芋は3〜4cm角に切り水から茹でる。沸騰後7〜10分で湯を切り、鍋を振って表面を崩し、塩と油を絡める。':'','天板に重ならず並べる。鶏は皮を上に。220℃に予熱して20分焼き、芋を返してさらに10〜20分。ハーブとにんにくは焦げやすいので途中で加えてもよい。',c?'鶏は厚い部分が中心75℃で1分以上になるまで加熱。肉汁が触れた芋も十分に加熱。清潔な包丁で切りレモンを絞る。':'芋がこんがり焼けたら取り出す。'].filter(Boolean))
+if(b)card(names[4]+' ｜ '+nb+'回',b+'g・塩 '+f(.008*b)+'g・油 大さじ'+f(w)+'・にんにく '+f(3*w)+'片・バター '+f(15*w)+'g・黒胡椒・わさび醤油','厚さ25〜30mmの一枚肉を想定。焼く45〜60分前に塩を振り冷蔵。薄切りにんにくを油で弱火にかけ、色づいたら取り出す。','肉の水分を拭く。強火で両面各60〜90秒焼き、側面も焼く。弱火にして30秒ごとに返し、仕上げにバターを絡める。','中心63℃以上を確認して火から下ろし、5分休ませる。筋切り・注入加工品などは表示の加熱指示を優先。繊維を断つように切り、胡椒、にんにく、わさび醤油を添える。')
+$('cook').innerHTML=out;save()}
+document.addEventListener('change',e=>{if(e.target.dataset.k){s.done[e.target.dataset.k]=e.target.checked;save()}})
+setup()
+</script></html>
